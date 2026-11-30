@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://disburs.xyz"),
   title: "Disburs: Stablecoin Payroll",
   description:
-    "Stablecoin payroll for global teams. Fund a treasury in USDC on Stellar, run payroll, invoices and milestones, and approve before anything settles. An agent prepares each run, and salaries stay private.",
+    "Stablecoin payroll for privacy-first teams. Fund a treasury in USDC on Stellar, run payroll, invoices and milestones, and approve before anything settles. An agent prepares each run, and salaries stay private.",
   keywords: [
     "stablecoin payroll",
     "USDC payroll",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Disburs: Stablecoin Payroll",
     description:
-      "Stablecoin payroll for global teams: fund a treasury in USDC on Stellar, approve each run, and every contractor is paid in seconds. Salaries stay private.",
+      "Stablecoin payroll for privacy-first teams: fund a treasury in USDC on Stellar, approve each run, and every contractor is paid in seconds. Salaries stay private.",
     url: "https://disburs.xyz",
     siteName: "Disburs",
     type: "website",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Disburs: Stablecoin Payroll",
     description:
-      "Stablecoin payroll for global teams: fund a treasury in USDC on Stellar, approve each run, and every contractor is paid in seconds. Salaries stay private.",
+      "Stablecoin payroll for privacy-first teams: fund a treasury in USDC on Stellar, approve each run, and every contractor is paid in seconds. Salaries stay private.",
   },
 };
 

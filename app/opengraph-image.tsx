@@ -6,7 +6,7 @@ import { markImage } from "@/lib/logo-image";
  * Generated at build time; Next adds the og:image and twitter:image tags.
  */
 export const alt =
-  "Disburs: stablecoin payroll that keeps every salary private";
+  "Disburs: stablecoin payroll for privacy-first teams";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -70,7 +70,7 @@ export default async function OpenGraphImage() {
             maxWidth: 1000,
           }}
         >
-          Stablecoin payroll that keeps every salary private.
+          Stablecoin payroll for privacy-first teams.
         </div>
         <div
           style={{
