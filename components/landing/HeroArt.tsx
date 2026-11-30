@@ -1,142 +1,146 @@
 /**
- * The hero illustration: three pay slips stacked in isometric view, a lock
- * standing on the top one, and a line rising through them. Pure SVG in the
- * site palette (mint, accent green, hairlines), no shadows, no raster.
+ * The hero illustration: four glass plates stacked in isometric view with
+ * coins resting on and beside them. Inline SVG in the Disburs palette: white
+ * and mint plates, mint coins, one ink coin floating at the top left.
  */
 
-const COS = Math.cos(Math.PI / 6);
-const SIN = Math.sin(Math.PI / 6);
-const ORIGIN = { x: 290, y: 150 };
+const PLATE = 330; // side of the square before the isometric squash
+const SQUASH = 0.55;
 
-/** Project a point on the isometric floor (x right-back, y right-front, z up). */
-function iso(x: number, y: number, z = 0): [number, number] {
-  return [ORIGIN.x + (x - y) * COS, ORIGIN.y + (x + y) * SIN - z];
+type Coin = { x: number; y: number; r: number; tone: "mint" | "ink" };
+
+const PLATES: { y: number; tint: boolean }[] = [
+  { y: 420, tint: true },
+  { y: 352, tint: false },
+  { y: 282, tint: true },
+  { y: 190, tint: false },
+];
+
+const COINS: Coin[] = [
+  { x: 96, y: 98, r: 36, tone: "ink" },
+  { x: 300, y: 166, r: 40, tone: "mint" },
+  { x: 112, y: 428, r: 38, tone: "mint" },
+  { x: 512, y: 418, r: 38, tone: "mint" },
+];
+
+function Plate({ y, tint }: { y: number; tint: boolean }) {
+  const t = `translate(300 ${y}) scale(1 ${SQUASH}) rotate(45)`;
+  const half = PLATE / 2;
+  return (
+    <g>
+      <ellipse
+        cx={300}
+        cy={y + 26}
+        rx={250}
+        ry={44}
+        fill="#0E1A14"
+        opacity={0.07}
+        filter="url(#hero-blur)"
+      />
+      {/* the plate's edge, then its face */}
+      <rect
+        x={-half}
+        y={-half}
+        width={PLATE}
+        height={PLATE}
+        rx={30}
+        transform={`translate(0 12) ${t}`}
+        fill={tint ? "#B9E4C9" : "#DCE3DE"}
+      />
+      <rect
+        x={-half}
+        y={-half}
+        width={PLATE}
+        height={PLATE}
+        rx={30}
+        transform={t}
+        fill={tint ? "url(#hero-plate-mint)" : "url(#hero-plate-white)"}
+        stroke={tint ? "#C9EBD6" : "#EDF0EE"}
+      />
+    </g>
+  );
 }
 
-function pts(list: [number, number][]) {
-  return list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+function CoinMark({ x, y, r, tone }: Coin) {
+  const ry = r * 0.6;
+  const face = tone === "ink" ? "url(#hero-coin-ink)" : "url(#hero-coin-mint)";
+  const edge = tone === "ink" ? "#08110D" : "#0A9200";
+  const ring = tone === "ink" ? "#2A3A31" : "#07751A";
+  const mark = tone === "ink" ? "#12FF80" : "#FFFFFF";
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse
+        cx={0}
+        cy={ry + 10}
+        rx={r}
+        ry={ry * 0.5}
+        fill="#0E1A14"
+        opacity={0.12}
+        filter="url(#hero-blur)"
+      />
+      <ellipse cx={0} cy={8} rx={r} ry={ry} fill={edge} />
+      <ellipse cx={0} cy={0} rx={r} ry={ry} fill={face} />
+      <ellipse
+        cx={0}
+        cy={0}
+        rx={r * 0.78}
+        ry={ry * 0.78}
+        fill="none"
+        stroke={ring}
+        strokeOpacity={0.35}
+        strokeWidth={1.5}
+      />
+      <path
+        d={`M ${-r * 0.3} ${ry * 0.18} L 0 ${-ry * 0.3} L ${r * 0.3} ${ry * 0.18}`}
+        fill="none"
+        stroke={mark}
+        strokeWidth={r * 0.14}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </g>
+  );
 }
-
-/** A flat card on the floor at height z, as a closed polygon. */
-function card(w: number, d: number, z: number) {
-  return pts([iso(0, 0, z), iso(w, 0, z), iso(w, d, z), iso(0, d, z)]);
-}
-
-/** A thick rounded stroke lying flat on the card: a "line of text". */
-function textLine(x: number, y: number, len: number, z: number) {
-  const [x1, y1] = iso(x, y, z);
-  const [x2, y2] = iso(x + len, y, z);
-  return { x1, y1, x2, y2 };
-}
-
-const W = 300;
-const D = 200;
-const LAYERS = [0, 36, 72]; // bottom to top
 
 export default function HeroArt({ className = "" }: { className?: string }) {
-  const [tx, ty] = iso(W * 0.72, D * 0.42, LAYERS[2]); // where the lock stands
-  const rise: [number, number][] = [
-    iso(-70, 250, 0),
-    iso(40, 170, 24),
-    iso(130, 190, 12),
-    iso(235, 70, 118),
-    iso(330, 10, 215),
-  ];
-  const [ax, ay] = rise[rise.length - 1];
   return (
     <svg
-      viewBox="0 0 580 440"
+      viewBox="0 -16 600 572"
       className={className}
       role="img"
-      aria-label="Three pay slips stacked on top of each other, a lock standing on the top one, and a line rising through them"
+      aria-label="Four glass plates stacked on top of each other with coins resting on and beside them"
     >
       <defs>
-        <linearGradient id="hero-top" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#E6F6EC" />
-          <stop offset="1" stopColor="#D2EFDD" />
-        </linearGradient>
-        <linearGradient id="hero-lock" x1="0" y1="0" x2="0" y2="1">
+        <filter id="hero-blur" x="-30%" y="-60%" width="160%" height="220%">
+          <feGaussianBlur stdDeviation="10" />
+        </filter>
+        <linearGradient id="hero-plate-white" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#EEF8F2" />
+          <stop offset="1" stopColor="#F1F5F2" />
+        </linearGradient>
+        <linearGradient id="hero-plate-mint" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#EAF9F0" />
+          <stop offset="1" stopColor="#CDEEDA" />
+        </linearGradient>
+        <linearGradient id="hero-coin-mint" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#7DF5B3" />
+          <stop offset="1" stopColor="#12FF80" />
+        </linearGradient>
+        <linearGradient id="hero-coin-ink" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2A3A31" />
+          <stop offset="1" stopColor="#0E1A14" />
         </linearGradient>
       </defs>
 
-      {/* bottom and middle slips */}
-      {LAYERS.slice(0, 2).map((z, i) => (
-        <g key={z} opacity={0.55 + i * 0.2}>
-          <polygon points={card(W, D, z)} fill="#FBFBFB" stroke="#E5E7E3" />
-          <circle cx={iso(44, 40, z)[0]} cy={iso(44, 40, z)[1]} r={11} fill="#E5E7E3" />
-          {[0, 1].map((k) => {
-            const l = textLine(80, 32 + k * 22, 150 - k * 40, z);
-            return (
-              <line
-                key={k}
-                {...l}
-                stroke="#E5E7E3"
-                strokeWidth={7}
-                strokeLinecap="round"
-              />
-            );
-          })}
-        </g>
-      ))}
-
-      {/* top slip, tinted */}
-      <polygon points={card(W, D, LAYERS[2])} fill="url(#hero-top)" stroke="#BFE3CC" />
-      <circle cx={iso(44, 40, LAYERS[2])[0]} cy={iso(44, 40, LAYERS[2])[1]} r={11} fill="#5B6B62" opacity={0.5} />
-      {[0, 1].map((k) => {
-        const l = textLine(80, 32 + k * 22, 120 - k * 40, LAYERS[2]);
-        return (
-          <line
-            key={k}
-            {...l}
-            stroke="#FFFFFF"
-            strokeWidth={7}
-            strokeLinecap="round"
-            opacity={0.9}
-          />
-        );
-      })}
-
-      {/* lock panel standing on the top slip */}
-      <g transform={`translate(${tx - 46} ${ty - 118})`}>
-        <rect x={-30} y={-14} width={152} height={120} rx={22} fill="#FFFFFF" opacity={0.55} stroke="#E5E7E3" />
-        <rect width={92} height={92} rx={18} fill="url(#hero-lock)" stroke="#BFE3CC" />
-        <g transform="translate(46 46)" fill="#07751A">
-          <rect x={-18} y={-4} width={36} height={28} rx={6} />
-          <path
-            d="M-11 -4 v-8 a11 11 0 0 1 22 0 v8"
-            fill="none"
-            stroke="#07751A"
-            strokeWidth={5}
-            strokeLinecap="round"
-          />
-          <circle cx={0} cy={9} r={3.5} fill="#E6F6EC" />
-          <rect x={-1.5} y={9} width={3} height={7} rx={1.5} fill="#E6F6EC" />
-        </g>
-      </g>
-
-      {/* the rising line */}
-      <polyline
-        points={pts(rise)}
-        fill="none"
-        stroke="#12FF80"
-        strokeWidth={4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <polyline
-        points={pts(rise)}
-        fill="none"
-        stroke="#07751A"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <polygon
-        points={`${ax},${ay - 2} ${ax - 14},${ay + 4} ${ax - 4},${ay + 12}`}
-        fill="#07751A"
-      />
+      {/* bottom plate first so each one above overlaps it */}
+      <Plate {...PLATES[0]} />
+      <CoinMark {...COINS[2]} />
+      <CoinMark {...COINS[3]} />
+      <Plate {...PLATES[1]} />
+      <Plate {...PLATES[2]} />
+      <Plate {...PLATES[3]} />
+      <CoinMark {...COINS[1]} />
+      <CoinMark {...COINS[0]} />
     </svg>
   );
 }
