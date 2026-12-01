@@ -5,7 +5,7 @@ test.describe("Landing page", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Disburs/i);
     await expect(
-      page.getByRole("heading", { name: /keeps every salary private/i }),
+      page.getByRole("heading", { name: /privacy-first teams/i }),
     ).toBeVisible();
     await expect(
       page.getByText(/The amounts stay yours/i),
