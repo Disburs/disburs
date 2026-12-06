@@ -1,8 +1,10 @@
+"use client";
+
 import Image from "next/image";
-import { Container, Em, Heading, Lead } from "./Section";
-import LinkButton from "./Button";
-import Reveal from "./Reveal";
+import { useRef } from "react";
+import { Container } from "./Section";
 import { Logo } from "./Nav";
+import { gsap, MEDIA, useGSAP } from "@/lib/motion";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
@@ -16,53 +18,88 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     ],
   },
   {
+    title: "Developers",
+    links: [
+      { label: "API", href: "/developers" },
+      { label: "Docs", href: "/developers#docs" },
+    ],
+  },
+  {
     title: "Company",
     links: [
       { label: "Contact", href: "mailto:hello@disburs.xyz" },
-      { label: "Privacy policy", href: "#" },
-      { label: "Terms", href: "#" },
+      { label: "Privacy policy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
     ],
   },
 ];
 
+/**
+ * Footer with the large wordmark. The wordmark is drawn in the hairline
+ * colour at up to 280px and drifts 6% to the left as the footer scrolls in.
+ */
 export default function Footer() {
+  const ref = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const word = ref.current?.querySelector("[data-ghost]");
+      if (!word) return;
+      const mm = gsap.matchMedia();
+      mm.add(`${MEDIA.motion} and ${MEDIA.desktop}`, () => {
+        gsap.fromTo(
+          word,
+          { xPercent: 4 },
+          {
+            xPercent: -2,
+            ease: "none",
+            scrollTrigger: {
+              trigger: word,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+            },
+          },
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: ref },
+  );
+
   return (
-    <footer className="bg-canvas pb-10 pt-24 md:pt-36">
+    <footer ref={ref} className="overflow-hidden border-t border-line bg-canvas pb-10 pt-16 md:pt-20">
       <Container>
-        <Reveal className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
+        <div className="grid gap-12 md:grid-cols-[1fr_auto] md:gap-20">
           <div>
-            <Heading size="lg" className="max-w-[12ch]">
-              Run your next payroll <Em>without</Em> the wire.
-            </Heading>
-            <Lead className="mt-8 max-w-[36ch]">
-              The first 20 companies on the waitlist get three months free and
-              lock in launch pricing.
-            </Lead>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <LinkButton href="#waitlist" variant="mint" size="lg">
-                Join the waitlist
-              </LinkButton>
-              <LinkButton
-                href="mailto:hello@disburs.xyz"
-                variant="outline"
-                size="lg"
-              >
-                Talk to us
-              </LinkButton>
+            <Logo />
+            <p className="mt-5 max-w-[34ch] text-[15px] leading-[1.55] text-muted">
+              Stablecoin payroll on Stellar for teams that treat pay as private.
+              Custodial service in private beta; not a bank.
+            </p>
+            <div className="mt-6 flex items-center gap-5 text-[14px] text-muted">
+              <span className="flex items-center gap-1.5">
+                <Image src="/logos/usdc.svg" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
+                USDC
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Image src="/logos/stellar.svg" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
+                Stellar
+              </span>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-8 lg:pt-4">
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 md:gap-14">
             {COLUMNS.map((c) => (
               <div key={c.title}>
-                <h4 className="text-[15px] font-medium text-muted">
+                <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">
                   {c.title}
-                </h4>
-                <ul className="mt-5 space-y-3.5">
+                </h3>
+                <ul className="mt-5 space-y-3">
                   {c.links.map((l) => (
                     <li key={l.label}>
                       <a
                         href={l.href}
-                        className="text-[17px] text-ink transition-opacity hover:opacity-[0.84]"
+                        className="text-[15.5px] text-ink transition-opacity hover:opacity-[0.7]"
                       >
                         {l.label}
                       </a>
@@ -72,46 +109,22 @@ export default function Footer() {
               </div>
             ))}
           </div>
-        </Reveal>
+        </div>
+      </Container>
 
-        <div className="mt-20 flex flex-col gap-4 border-t border-line pt-8 md:mt-28 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-6">
-            <Logo />
-            <span className="hidden items-center gap-4 text-[14px] text-muted sm:flex">
-              <span className="flex items-center gap-1.5">
-                <Image
-                  src="/logos/usdc.svg"
-                  alt=""
-                  width={18}
-                  height={18}
-                  className="h-[18px] w-[18px]"
-                />
-                USDC
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Image
-                  src="/logos/stellar.svg"
-                  alt=""
-                  width={18}
-                  height={18}
-                  className="h-[18px] w-[18px]"
-                />
-                Stellar
-              </span>
-            </span>
-          </div>
-          <div className="flex flex-col gap-1 text-[14px] text-muted md:items-end">
-            <span>
-              © {new Date().getFullYear()} Disburs. All rights reserved.
-            </span>
-            <span>
-              Disburs is in private beta. Custodial service; not a bank.
-            </span>
-            <span>
-              Official: disburs.xyz and hello@disburs.xyz. Anything else is not
-              Disburs. We will never message you first or ask for a key.
-            </span>
-          </div>
+      <div
+        data-ghost
+        aria-hidden
+        className="mt-16 select-none whitespace-nowrap px-4 font-display text-[clamp(96px,19vw,300px)] font-medium leading-[0.85] tracking-[-0.05em] text-line before:content-['Disburs'] after:text-mint-soft after:content-['.'] md:mt-20 md:px-8"
+      />
+
+      <Container>
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-[13.5px] text-muted md:flex-row md:items-center md:justify-between">
+          <span>© {new Date().getFullYear()} Disburs. All rights reserved.</span>
+          <span className="max-w-[60ch]">
+            Official: disburs.xyz and hello@disburs.xyz. We never message you
+            first or ask for a key.
+          </span>
         </div>
       </Container>
     </footer>

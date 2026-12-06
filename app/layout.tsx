@@ -1,11 +1,31 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "@/components/Providers";
-import WaitlistModal from "@/components/WaitlistModal";
-import { Geist } from "next/font/google";
+import WaitlistModal from "@/components/WaitlistModalLazy";
+import SmoothScroll from "@/components/motion/SmoothScroll";
+import { Archivo, Geist, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const archivo = Archivo({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-primary",
+  display: "swap",
+});
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+});
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://disburs.xyz"),
@@ -45,11 +65,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={cn("font-sans", geist.variable)}>
+    <html lang="en" className={cn(
+        "font-sans",
+        geist.variable,
+        archivo.variable,
+        playfair.variable,
+        jetbrains.variable,
+      )}>
       <body>
         <Providers>
           {children}
           <WaitlistModal />
+          <SmoothScroll />
         </Providers>
       </body>
     </html>

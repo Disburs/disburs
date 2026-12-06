@@ -66,7 +66,7 @@ function Card({ plan }: { plan: Plan }) {
         {f && <span className="text-[14px] text-mint">Most popular</span>}
       </div>
       <div className="mt-8 flex items-baseline gap-2">
-        <span className="tabular font-display text-[56px] font-semibold leading-none tracking-[-0.03em]">
+        <span className="tabular font-display text-[56px] font-medium leading-none tracking-[-0.03em]">
           {plan.price}
         </span>
         <span className={`text-[15px] ${f ? "text-white/55" : "text-muted"}`}>

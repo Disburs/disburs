@@ -35,7 +35,7 @@ export function UseCases() {
           <p className="font-mono text-[12.5px] uppercase tracking-[0.12em] text-accent">
             Solutions
           </p>
-          <h2 className="mt-4 max-w-[16ch] font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:text-[56px]">
+          <h2 className="mt-4 max-w-[16ch] font-display text-h2 font-medium text-ink">
             Who gets paid, and how.
           </h2>
         </Reveal>
@@ -47,7 +47,7 @@ export function UseCases() {
               className="grid min-w-0 gap-6 py-10 md:grid-cols-12 md:items-center"
             >
               <div className="md:col-span-5">
-                <h3 className="font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+                <h3 className="font-display text-h3 font-medium text-ink">
                   {c.title}
                 </h3>
               </div>
@@ -129,7 +129,7 @@ export function Quickstart() {
             <p className="font-mono text-[12.5px] uppercase tracking-[0.12em] text-accent">
               Quickstart
             </p>
-            <h2 className="mt-4 font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:text-[52px]">
+            <h2 className="mt-4 font-display text-h2 font-medium text-ink">
               Four calls to a settled payout.
             </h2>
             <p className="mt-5 text-[16px] leading-[1.55] text-muted">

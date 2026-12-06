@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 /** Shared layout + type scaffolding. */
 
@@ -16,31 +16,36 @@ export function Container({
   );
 }
 
-/** Serif display heading. `size`: xl (hero), lg (section), md (sub-section). */
+/**
+ * Serif display heading on the fluid scale from globals.css.
+ * `hero` 44→72px, `lg` 36→58px, `md` 24→32px. (`xl` is kept as an alias of
+ * `hero` for older pages.)
+ */
 export function Heading({
   children,
   tone = "light",
   size = "lg",
   className = "",
   as: Tag = "h2",
+  ...rest
 }: {
   children: ReactNode;
   tone?: "light" | "dark";
   size?: "hero" | "xl" | "lg" | "md";
   className?: string;
   as?: "h1" | "h2" | "h3";
-}) {
+} & HTMLAttributes<HTMLHeadingElement>) {
   const color = tone === "dark" ? "text-white" : "text-ink";
   const scale = {
-    // The two-column hero: two lines beside a product card, never one word per line.
-    hero: "text-[44px] leading-[1.04] tracking-[-0.03em] md:text-[60px] lg:text-[64px]",
-    xl: "text-[56px] leading-[1.02] tracking-[-0.035em] md:text-[84px] lg:text-[100px]",
-    lg: "text-[44px] leading-[1.06] tracking-[-0.03em] md:text-[64px] lg:text-[80px]",
-    md: "text-[36px] leading-[1.1] tracking-[-0.02em] md:text-[48px]",
+    hero: "text-hero",
+    xl: "text-hero",
+    lg: "text-h2",
+    md: "text-h3",
   }[size];
   return (
     <Tag
-      className={`font-display font-semibold text-balance ${scale} ${color} ${className}`}
+      className={`font-display font-medium text-balance ${scale} ${color} ${className}`}
+      {...rest}
     >
       {children}
     </Tag>
@@ -57,18 +62,41 @@ export function Lead({
   children,
   tone = "light",
   className = "",
+  ...rest
+}: {
+  children: ReactNode;
+  tone?: "light" | "dark";
+  className?: string;
+} & HTMLAttributes<HTMLParagraphElement>) {
+  const color = tone === "dark" ? "text-white/70" : "text-muted";
+  return (
+    <p className={`text-lead font-light text-pretty ${color} ${className}`} {...rest}>
+      {children}
+    </p>
+  );
+}
+
+/**
+ * Mono eyebrow label: a small mint square, then uppercase letter-spaced text.
+ * The pattern four of the five reference sites share.
+ */
+export function Label({
+  children,
+  tone = "light",
+  className = "",
 }: {
   children: ReactNode;
   tone?: "light" | "dark";
   className?: string;
 }) {
-  const color = tone === "dark" ? "text-white/75" : "text-ink";
+  const color = tone === "dark" ? "text-white/60" : "text-muted";
   return (
-    <p
-      className={`text-[20px] font-light leading-[1.35] tracking-[-0.01em] text-pretty md:text-[26px] ${color} ${className}`}
+    <span
+      className={`inline-flex items-center gap-2.5 font-mono text-label uppercase ${color} ${className}`}
     >
+      <span className="h-[7px] w-[7px] shrink-0 bg-mint" aria-hidden />
       {children}
-    </p>
+    </span>
   );
 }
 

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Wordmark from "@/components/Wordmark";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { Container } from "./Section";
@@ -29,9 +28,13 @@ export function Logo({ tone = "light" }: { tone?: "dark" | "light" }) {
   );
 }
 
+/**
+ * Minimal nav. Past 80px it compacts and gains a hairline; scrolling down
+ * hides it, scrolling up brings it back. The menu button and the sign-in
+ * link keep their focus order whatever the state.
+ */
 export default function Nav() {
   const links = LINKS;
-  // Someone already signed in sees their way back in, not a sign-in prompt.
   const { data: me } = useMe();
   const cta = me?.organization
     ? { label: "Dashboard", href: "/portal" }
@@ -40,10 +43,20 @@ export default function Nav() {
       : { label: "Sign in", href: "/sign-in" };
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const reduce = useReducedMotion();
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 80);
+      // Hide once past the hero's top edge, only on a real downward move.
+      const goingDown = y > lastY.current + 4;
+      const goingUp = y < lastY.current - 4;
+      if (goingDown && y > 160) setHidden(true);
+      else if (goingUp || y < 80) setHidden(false);
+      lastY.current = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -62,9 +75,15 @@ export default function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 bg-canvas transition-[border-color] duration-200 ${scrolled || open ? "border-b border-line" : "border-b border-transparent"}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-300 ease-out ${
+        scrolled || open
+          ? "border-b border-line bg-canvas/85 backdrop-blur-md"
+          : "border-b border-transparent bg-canvas"
+      } ${hidden && !open ? "nav-hidden" : ""}`}
     >
-      <Container className="flex h-[88px] items-center justify-between gap-6">
+      <Container
+        className={`flex items-center justify-between gap-6 transition-[height] duration-300 ${scrolled ? "h-[68px]" : "h-[88px]"}`}
+      >
         <div className="flex items-center gap-5">
           <Logo />
           <span className="hidden sm:inline-flex">
@@ -76,7 +95,7 @@ export default function Nav() {
             <a
               key={l.href}
               href={l.href}
-              className="text-[17px] text-ink transition-opacity duration-150 hover:opacity-[0.84]"
+              className="text-[15.5px] text-ink transition-opacity duration-150 hover:opacity-[0.7]"
             >
               {l.label}
             </a>
@@ -85,7 +104,7 @@ export default function Nav() {
         <div className="flex items-center gap-3">
           <a
             href={cta.href}
-            className="hidden h-12 cursor-pointer items-center rounded-full bg-ink-deep px-7 text-[16px] font-medium text-white transition-[opacity,transform] duration-150 hover:opacity-[0.88] active:scale-[0.98] sm:inline-flex"
+            className="hidden h-11 cursor-pointer items-center rounded-full bg-ink-deep px-6 text-[15px] font-medium text-white transition-[opacity,transform] duration-150 hover:opacity-[0.88] active:scale-[0.98] sm:inline-flex"
           >
             {cta.label}
           </a>
@@ -102,41 +121,35 @@ export default function Nav() {
         </div>
       </Container>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={reduce ? false : { opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="border-t border-line bg-canvas lg:hidden"
-          >
-            <Container className="flex flex-col py-4">
-              <div className="mb-3 sm:hidden">
-                <ModeSwitch mode="payroll" />
-              </div>
-              {links.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="flex h-14 items-center border-b border-line text-[18px] text-ink last:border-0"
-                >
-                  {l.label}
-                </a>
-              ))}
+      {open && (
+        <div
+          id="mobile-menu"
+          className="menu-enter border-t border-line bg-canvas lg:hidden"
+        >
+          <Container className="flex flex-col py-4">
+            <div className="mb-3 sm:hidden">
+              <ModeSwitch mode="payroll" />
+            </div>
+            {links.map((l) => (
               <a
-                href={cta.href}
+                key={l.href}
+                href={l.href}
                 onClick={() => setOpen(false)}
-                className="mt-5 inline-flex h-14 items-center justify-center rounded-full bg-ink-deep text-[17px] font-medium text-white"
+                className="flex h-14 items-center border-b border-line text-[18px] text-ink last:border-0"
               >
-                {cta.label}
+                {l.label}
               </a>
-            </Container>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            ))}
+            <a
+              href={cta.href}
+              onClick={() => setOpen(false)}
+              className="mt-5 inline-flex h-14 items-center justify-center rounded-full bg-ink-deep text-[17px] font-medium text-white"
+            >
+              {cta.label}
+            </a>
+          </Container>
+        </div>
+      )}
     </header>
   );
 }
