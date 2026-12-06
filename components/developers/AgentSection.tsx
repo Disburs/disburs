@@ -45,7 +45,7 @@ export default function AgentSection() {
             <p className="font-mono text-[12.5px] uppercase tracking-[0.12em] text-accent">
               Autonomous by design
             </p>
-            <h2 className="mt-4 max-w-[18ch] font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:text-[56px]">
+            <h2 className="mt-4 max-w-[18ch] font-display text-h2 font-medium text-ink">
               Not a payout API with a chatbot. An operator with an API.
             </h2>
             <p className="mt-6 max-w-[52ch] text-[17px] leading-[1.55] text-muted md:text-[19px]">

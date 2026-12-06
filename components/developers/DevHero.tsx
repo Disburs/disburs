@@ -24,13 +24,13 @@ export default function DevHero() {
               </p>
             </Reveal>
             <Reveal immediate delay={0.06}>
-              <h1 className="mt-5 font-display text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] text-ink md:text-[64px] lg:text-[72px]">
+              <h1 className="mt-5 font-display text-hero font-medium text-ink">
                 Private payroll rails with an{" "}
                 <em className="font-medium italic">operator</em> built in.
               </h1>
             </Reveal>
             <Reveal immediate delay={0.12}>
-              <p className="mt-7 max-w-[44ch] text-[18px] leading-[1.5] text-muted md:text-[20px]">
+              <p className="mt-7 max-w-[44ch] text-lead font-light text-muted">
                 Custodial wallets, USDC payouts on Stellar and a ledger that
                 matches the chain, as a REST API. An agent proposes each run
                 inside a policy you set, and zero-knowledge proofs let the chain

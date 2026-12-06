@@ -27,7 +27,7 @@ export default function DevPricing() {
             <p className="font-mono text-[12.5px] uppercase tracking-[0.12em] text-accent">
               Pricing
             </p>
-            <h2 className="mt-4 max-w-[16ch] font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:text-[56px]">
+            <h2 className="mt-4 max-w-[16ch] font-display text-h2 font-medium text-ink">
               Free to build. Pay when money moves.
             </h2>
           </div>
@@ -63,7 +63,7 @@ export default function DevPricing() {
                   {[a, b, c].map((v, j) => (
                     <td
                       key={j}
-                      className={`py-4 pr-4 text-[15px] ${i === 0 ? "font-display text-[24px] font-semibold tracking-[-0.02em]" : ""} ${j === 1 ? "text-ink" : "text-ink/80"}`}
+                      className={`py-4 pr-4 text-[15px] ${i === 0 ? "font-display text-[24px] font-medium tracking-[-0.02em]" : ""} ${j === 1 ? "text-ink" : "text-ink/80"}`}
                     >
                       {v}
                     </td>

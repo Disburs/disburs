@@ -23,7 +23,7 @@ export default function Bento() {
             <p className="font-mono text-[12.5px] uppercase tracking-[0.12em] text-accent">
               Endpoints
             </p>
-            <h2 className="mt-4 max-w-[16ch] font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:text-[56px]">
+            <h2 className="mt-4 max-w-[16ch] font-display text-h2 font-medium text-ink">
               The whole payroll loop, as endpoints.
             </h2>
           </div>
