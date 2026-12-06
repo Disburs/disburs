@@ -23,6 +23,10 @@ const ITEMS: [string, string][] = [
     "Private by default, auditable when required. Zero-knowledge proofs keep every amount off the public chain while proving each payment valid. A view key discloses your history to an auditor, and to no one else.",
   ],
   [
+    "Compliance",
+    "Verification is tiered to volume. Everyone can start with light onboarding and move up to 1,000 USDC. Past that, the paying organisation completes KYB and each contractor completes KYC through our verification provider. We store the status and a reference, not your documents, and every decision is in the audit log.",
+  ],
+  [
     "Encryption",
     "Contracts and payroll data are encrypted in transit and at rest.",
   ],
