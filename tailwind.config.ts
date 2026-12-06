@@ -54,9 +54,24 @@ const config: Config = {
       },
       maxWidth: {
         container: "1376px",
+        grid: "1280px",
+      },
+      fontSize: {
+        hero: ["var(--fs-hero)", { lineHeight: "var(--lh-display)", letterSpacing: "var(--ls-display)" }],
+        h2: ["var(--fs-h2)", { lineHeight: "1.05", letterSpacing: "-0.03em" }],
+        h3: ["var(--fs-h3)", { lineHeight: "1.15", letterSpacing: "-0.02em" }],
+        lead: ["var(--fs-lead)", { lineHeight: "1.4", letterSpacing: "-0.01em" }],
+        label: ["var(--fs-label)", { lineHeight: "1", letterSpacing: "0.14em" }],
+      },
+      boxShadow: {
+        float: "var(--shadow-float)",
+      },
+      spacing: {
+        section: "var(--space-section)",
       },
       borderRadius: {
         card: "24px",
+        img: "16px",
         tile: "40px",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

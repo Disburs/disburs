@@ -1,22 +1,16 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ElementType,
-  type ReactNode,
-} from "react";
+import { useRef, type ElementType, type ReactNode } from "react";
+import { EASE, gsap, MEDIA, useGSAP } from "@/lib/motion";
 
 /**
- * Fade-and-rise into view, once — driven by CSS transitions (see `.reveal` in
- * globals.css), not a JS animation library.
+ * Reveal into view, once. With motion: a clip-path wipe from below plus a
+ * 24px rise, 0.9s power3.out, triggered when the top of the element passes
+ * 88% of the viewport. With reduced motion: a plain 0.3s fade. The hidden
+ * state is set by GSAP inside the effect, so no-JS clients and the server
+ * render see the content as-is.
  *
- * Robust by construction: the hidden state is plain CSS (no DOM mutation
- * before hydration), a <noscript> override on the page shows everything to
- * no-JS clients, and prefers-reduced-motion users never see the hidden state.
- * With JS, an IntersectionObserver adds `.in` when the element scrolls into
- * view; `immediate` triggers on mount (used for the hero).
+ * `immediate` plays on mount (the hero uses its own timeline instead).
  */
 export default function Reveal({
   children,
@@ -32,37 +26,54 @@ export default function Reveal({
   immediate?: boolean;
 }) {
   const ref = useRef<HTMLElement | null>(null);
-  const [inView, setInView] = useState(false);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (immediate) {
-      const id = requestAnimationFrame(() => setInView(true));
-      return () => cancelAnimationFrame(id);
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      // A huge top margin means anything already scrolled past counts as seen, so
-      // a fast scroll can never leave a section stuck invisible above the fold.
-      { rootMargin: "9999px 0px -8% 0px", threshold: 0.05 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [immediate]);
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!el) return;
+      const mm = gsap.matchMedia();
+
+      mm.add(MEDIA.motion, () => {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(100% 0 0 0)", y: 24, opacity: 0 },
+          {
+            clipPath: "inset(0% 0 0 0)",
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            delay,
+            ease: EASE,
+            clearProps: "clipPath",
+            scrollTrigger: immediate
+              ? undefined
+              : { trigger: el, start: "top 88%", once: true },
+          },
+        );
+      });
+
+      mm.add(MEDIA.reduced, () => {
+        gsap.fromTo(
+          el,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: 0.3,
+            scrollTrigger: immediate
+              ? undefined
+              : { trigger: el, start: "top 95%", once: true },
+          },
+        );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: ref, dependencies: [delay, immediate] },
+  );
 
   const Tag = as as ElementType;
   return (
-    <Tag
-      ref={ref}
-      className={`reveal ${inView ? "in" : ""} ${className}`.trim()}
-      style={delay ? { transitionDelay: `${delay}s` } : undefined}
-    >
+    <Tag ref={ref} className={className || undefined}>
       {children}
     </Tag>
   );
