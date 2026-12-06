@@ -8,6 +8,9 @@ import { defineConfig, devices } from "@playwright/test";
  * NEXT_PUBLIC_API_URL to the app's own origin so the waitlist request is
  * same-origin (no cross-origin/CORS surprises), and Playwright intercepts it.
  */
+// PLAYWRIGHT_BASE_URL=http://localhost:3111 points the suite at another port.
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -18,7 +21,7 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL,
     navigationTimeout: 60_000,
     trace: "on-first-retry",
   },
@@ -35,7 +38,7 @@ export default defineConfig({
   // build), so here we only need to serve it.
   webServer: {
     command: process.env.CI ? "npm run start" : "npm run build && npm run start",
-    url: "http://localhost:3000",
+    url: baseURL,
     env: { NEXT_PUBLIC_API_URL: "http://localhost:3000" },
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
