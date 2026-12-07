@@ -89,7 +89,7 @@ export default function Hero() {
     <section
       ref={ref}
       id="hero"
-      className="bg-canvas pb-section pt-[136px] md:pt-[168px]"
+      className="sheet bg-canvas pb-section pt-[136px] md:pt-[168px]"
     >
       <Container>
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
