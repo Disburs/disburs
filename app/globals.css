@@ -112,6 +112,36 @@ body::before {
 }
 
 /*
+ * Sheet. The hero alone sits on drafting paper: a hairline grid every 64px
+ * with a firmer rule every fourth line, drawn behind the content and faded
+ * out towards the bottom so the rest of the page stays plain solid white.
+ */
+.sheet {
+  position: relative;
+  isolation: isolate;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(14, 26, 20, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 26, 20, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(14, 26, 20, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 26, 20, 0.045) 1px, transparent 1px);
+  background-size:
+    256px 256px,
+    256px 256px,
+    64px 64px,
+    64px 64px;
+  background-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+/*
  * Halftone. Photos are desaturated, pushed in contrast, multiplied over a
  * tinted ground, then a screen of dots is laid over them. Together they read
  * as a dithered print, the signature from the research.
